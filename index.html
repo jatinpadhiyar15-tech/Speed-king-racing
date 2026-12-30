@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Speed King Racing</title>
+<style>body{margin:0;background:#111;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
+canvas{background:#333;display:block;margin:auto;touch-action:none}
+#ui{padding:8px;font-size:18px}button{font-size:18px;padding:10px 20px}</style></head>
+<body><div id="ui">🏎️ Speed King Racing | Score: <span id="s">0</span></div>
+<canvas id="c" width="360" height="560"></canvas>
+<p>Screen ke left / right side dabakar car ghumao</p>
+<script>
+let cv=document.getElementById('c'),x=cv.getContext('2d');
+let car=160,score=0,speed=5,obs=[],keys={},over=false;
+for(let i=0;i<5;i++)obs.push({x:40+Math.random()*260,y:-i*180});
+addEventListener('keydown',e=>keys[e.key]=1);
+addEventListener('keyup',e=>keys[e.key]=0);
+cv.addEventListener('touchmove',e=>{e.preventDefault();let r=cv.getBoundingClientRect();car=e.touches[0].clientX-r.left-25});
+cv.addEventListener('mousemove',e=>{let r=cv.getBoundingClientRect();car=e.clientX-r.left-25});
+function drawCar(px,py,col){x.fillStyle=col;x.fillRect(px,py,50,80);x.fillStyle='#9df';x.fillRect(px+8,py+15,34,25);x.fillStyle='#000';x.fillRect(px-5,py+8,8,18);x.fillRect(px+47,py+8,8,18);x.fillRect(px-5,py+55,8,18);x.fillRect(px+47,py+55,8,18)}
+function loop(){
+ if(over)return;
+ if(keys.ArrowLeft)car-=6; if(keys.ArrowRight)car+=6;
+ car=Math.max(20,Math.min(290,car));
+ x.fillStyle='#2a2a2a';x.fillRect(0,0,360,560);
+ x.fillStyle='#0a0';x.fillRect(0,0,20,560);x.fillRect(340,0,20,560);
+ x.fillStyle='#fff';
+ for(let y=(score*2)%80-80;y<560;y+=80)x.fillRect(175,y,10,45);
+ obs.forEach(o=>{o.y+=speed;drawCar(o.x,o.y,'#e33');
+  if(o.y>560){o.y=-100;o.x=30+Math.random()*270;score++;speed+=0.2;document.getElementById('s').textContent=score}
+  if(Math.abs(o.x-car)<45&&Math.abs(o.y-450)<75){over=true;x.fillStyle='#fff';x.font='32px Arial';x.fillText('GAME OVER',75,260);x.font='20px Arial';x.fillText('Score: '+score,145,300);x.fillText('Refresh karke phir khelo',70,340)}
+ });
+ drawCar(car,450,'#ffcc00');
+ requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>
